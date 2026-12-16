@@ -396,6 +396,12 @@ a, a:visited {
 .footer-icons:hover .fa-canadian-maple-leaf { color: rgb(255, 0, 0); }
 
 
+/* Individual playlist pages are narrower than the grid, so the song list
+   is easier to read on a wide screen */
+.single-playlist .page {
+	max-width: 760px;
+}
+
 /* Individual playlist pages have no footer */
 .single-playlist {
 	min-height: 0;
