@@ -4,8 +4,9 @@ A grid of playlist artwork, plus a page for each playlist with a
 "Favourites" switch, links to each music service and a numbered song list.
 It uses raiwet.ca's daily colour scheme, so it always matches the homepage
 and resume. It has its own repo, `playlists`, published at
-raiwet.ca/playlists. This guide is in the repo's `_docs/` folder, which isn't
-published on the website (folders starting with `_` are skipped).
+raiwet.ca/playlists. The website itself is the `docs/` folder (the only folder
+GitHub publishes), so the file paths below, like `assets/js/playlists.js`, are
+inside `docs/`. This guide is in `guides/`, which isn't published.
 
 It borrows a few shared files from the main site (colours, nav and tab icon,
 loaded from raiwet.ca/assets/). When a change touches both, upload the main
