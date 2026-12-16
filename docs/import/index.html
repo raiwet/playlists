@@ -26,6 +26,7 @@
 			.field small, .box small, .hint { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 0.3rem; }
 			input[type=text], input[type=url], input[type=date], select, textarea { box-sizing: border-box; width: 100%; padding: 0.55rem 0.7rem; border: 2px solid var(--pill-bg); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; font-size: 0.95rem; }
 			textarea { height: 11rem; font: 0.8rem/1.4 ui-monospace, Menlo, Consolas, monospace; }
+			textarea.drop-over { border-color: var(--brand); border-style: dashed; background: var(--pill-bg); }
 			textarea.writeup { height: 6rem; font: inherit; font-size: 0.95rem; }
 			input:focus, select:focus, textarea:focus { outline: none; border-color: var(--brand); }
 			input[type=file] { margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--muted); }
@@ -102,13 +103,13 @@
 						<label for="full">Full playlist</label>
 						<small>Apple Music: File → Library → Export Playlist… on a Mac, or a SongShift JSON export · Spotify: an Exportify CSV · YouTube Music or anything else: a CSV or JSON export with title and artist columns (e.g. the free YTM Playlist Exporter add-on, PlaylistGo, Soundiiz or Free Your Music) · or lines like <em>Title - Artist</em></small>
 						<input type="file" id="full-file" accept=".txt,.csv,.tsv,.json,text/plain,text/csv,application/json">
-						<textarea id="full" spellcheck="false" placeholder="Paste here…"></textarea>
+						<textarea id="full" spellcheck="false" placeholder="Paste here, or drop a CSV or JSON file…"></textarea>
 					</div>
 					<div class="box">
 						<label for="favs">Favourites playlist (optional)</label>
 						<small>Same format. Songs on it are marked as favourites. You can also tap the hearts below.</small>
 						<input type="file" id="favs-file" accept=".txt,.csv,.tsv,.json,text/plain,text/csv,application/json">
-						<textarea id="favs" spellcheck="false" placeholder="Paste here…"></textarea>
+						<textarea id="favs" spellcheck="false" placeholder="Paste here, or drop a CSV or JSON file…"></textarea>
 					</div>
 				</div>
 				<div class="actions" id="pick-wrap" hidden>
@@ -327,6 +328,20 @@
 				});
 			}
 			$('full').addEventListener('input', refreshPicker);
+			// Drop a file straight onto either box
+			for (const boxId of ['full', 'favs']) {
+				const box = $(boxId);
+				box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('drop-over'); });
+				box.addEventListener('dragleave', () => box.classList.remove('drop-over'));
+				box.addEventListener('drop', async e => {
+					const file = e.dataTransfer.files[0];
+					box.classList.remove('drop-over');
+					if (!file) return;           // dropped text: let the browser paste it
+					e.preventDefault();
+					box.value = await readText(file);
+					if (boxId === 'full') refreshPicker();
+				});
+			}
 
 			let parseNote = '';
 			function parse(text, swap, wanted) {
