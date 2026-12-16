@@ -36,11 +36,39 @@
 			.actions select { width: auto; max-width: 16rem; padding: 0.3rem 0.5rem; }
 			.report { margin: 0 0 1rem; font-size: 0.9rem; }
 			.warn { color: var(--brand); }
-			.songs { margin: 0 0 1rem; padding: 0; list-style: none; max-height: 28rem; overflow: auto; border-top: 1px solid var(--pill-bg); }
-			.songs li { display: grid; grid-template-columns: 2.2rem 1fr auto auto; align-items: center; gap: 0.5rem; padding: 0.35rem 0.25rem; border-bottom: 1px solid var(--pill-bg); font-size: 0.92rem; }
+			.songs { position: relative; margin: 0 0 1rem; padding: 0; list-style: none; max-height: 28rem; overflow: auto; border-top: 1px solid var(--pill-bg); outline: none; }
+			.songs li { display: grid; grid-template-columns: 1.4rem 2.2rem 1fr auto auto; align-items: center; gap: 0.4rem; padding: 0.35rem 0.25rem; border-bottom: 1px solid var(--pill-bg); font-size: 0.92rem; cursor: default; -webkit-user-select: none; user-select: none; }
+			.songs li.selected { background: color-mix(in srgb, var(--brand) 14%, var(--bg)); }
+			.songs li.dragging { opacity: 0.35; }
+			.songs .grip { display: grid; place-items: center; height: 1.6rem; color: var(--muted); cursor: grab; touch-action: none; opacity: 0.6; }
+			.songs .grip svg { width: 0.7rem; height: 1rem; fill: currentColor; }
+			.songs li:hover .grip, .songs li.selected .grip { opacity: 1; }
 			.songs .n { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 			.songs .artist { color: var(--muted); }
 			.songs li.new .t::after { content: "new"; margin-left: 0.5rem; padding: 0 0.4rem; border-radius: 6px; background: var(--pill-bg); color: var(--brand); font-size: 0.7rem; vertical-align: 0.1em; }
+			.songs .drop-line { position: absolute; left: 0; right: 0; height: 3px; margin-top: -2px; border-radius: 3px; background: var(--brand); pointer-events: none; }
+			body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
+			.drag-ghost { position: fixed; z-index: 50; max-width: 18rem; padding: 0.35rem 0.75rem; border-radius: 10px; background: var(--brand); color: var(--brand-ink); font-size: 0.85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+			.list-tip { margin: -0.5rem 0 1rem; }
+			.icon-btn.armed { color: var(--brand); }
+			/* Toast with an Undo button, and the "are you sure?" box */
+			.toast { position: fixed; left: 50%; bottom: 1.5rem; z-index: 60; display: flex; align-items: center; gap: 1rem; padding: 0.6rem 0.6rem 0.6rem 1.1rem; border-radius: 14px; background: var(--text); color: var(--bg); font-size: 0.92rem; box-shadow: 0 8px 24px rgba(0,0,0,0.2); transform: translate(-50%, 0); transition: opacity 0.25s, transform 0.25s; }
+			.toast.hide { opacity: 0; transform: translate(-50%, 1rem); pointer-events: none; }
+			.toast button { padding: 0.35rem 0.9rem; border: 0; border-radius: 9px; background: var(--brand-soft); color: #ffffff; font: inherit; font-weight: 700; cursor: pointer; }
+			dialog.confirm { max-width: 22rem; padding: 1.25rem 1.25rem 1rem; border: 0; border-radius: 16px; background: var(--bg); color: var(--text); box-shadow: 0 12px 40px rgba(0,0,0,0.25); }
+			dialog.confirm::backdrop { background: rgba(0,0,0,0.35); }
+			dialog.confirm p { margin: 0 0 1rem; }
+			dialog.confirm .actions { justify-content: flex-end; margin: 0; }
+			/* iOS-style scrollbars: thin, rounded, no track or arrows */
+			.songs::-webkit-scrollbar, #result::-webkit-scrollbar { width: 12px; height: 12px; }
+			.songs::-webkit-scrollbar-track, #result::-webkit-scrollbar-track { background: transparent; }
+			.songs::-webkit-scrollbar-button, #result::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+			.songs::-webkit-scrollbar-corner, #result::-webkit-scrollbar-corner { background: transparent; }
+			.songs::-webkit-scrollbar-thumb, #result::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 12px; background: color-mix(in srgb, var(--text) 30%, transparent) padding-box; }
+			.songs::-webkit-scrollbar-thumb:hover, #result::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--text) 50%, transparent); }
+			@supports not selector(::-webkit-scrollbar) {
+				.songs, #result { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 30%, transparent) transparent; }
+			}
 			.icon-btn { padding: 0.25rem; border: 0; background: none; cursor: pointer; color: var(--muted); line-height: 0; }
 			.icon-btn svg { width: 1.1rem; height: 1.1rem; fill: currentColor; }
 			.icon-btn.fav { color: var(--brand); }
@@ -122,7 +150,8 @@
 					<label id="keep-wrap" hidden><input type="checkbox" id="keep" checked> Keep favourites already marked</label>
 				</div>
 				<div class="report" id="report"></div>
-				<ol class="songs" id="songs"></ol>
+				<ol class="songs" id="songs" tabindex="0" aria-label="Songs"></ol>
+				<small class="hint list-tip" id="list-tip" hidden>Drag the ⋮⋮ handle (or a selected row) to move songs. Click to select, Shift-click for a range, Ctrl-click (⌘ on a Mac) to pick several. Delete or Backspace removes the selected songs. Alt + ↑/↓ moves them one place.</small>
 			</section>
 
 			<section class="step">
@@ -148,6 +177,11 @@
 				<div class="actions" style="margin-top:0.75rem"><button class="pill active" type="button" id="copy">Copy result</button></div>
 			</section>
 		</main>
+		<div class="toast hide" id="toast" role="status"><span id="toast-text"></span><button type="button" id="toast-undo">Undo</button></div>
+		<dialog class="confirm" id="confirm">
+			<p id="confirm-text"></p>
+			<div class="actions"><button class="pill" type="button" id="confirm-no">Cancel</button><button class="pill active" type="button" id="confirm-yes">Remove</button></div>
+		</dialog>
 
 		<script>
 			// Reads a text file in UTF-8 or UTF-16 (Apple Music exports can be either).
@@ -380,21 +414,190 @@
 			const HEART = '<svg viewBox="0 0 512 512" aria-hidden="true"><path d="M47.6 300.4L228.3 469.1c7.5 7 17.4 10.9 27.7 10.9s20.2-3.9 27.7-10.9L464.4 300.4c30.4-28.3 47.6-68 47.6-109.5v-5.8c0-69.9-50.5-129.5-119.4-141C347 36.5 300.6 51.4 268 84L256 96 244 84c-32.6-32.6-79-47.5-124.6-39.9C50.5 55.6 0 115.2 0 185.1v5.8c0 41.5 17.2 81.2 47.6 109.5z"/></svg>';
 			const CROSS = '<svg viewBox="0 0 384 512" aria-hidden="true"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></svg>';
 			const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+			const GRIP = '<svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg>';
+			const list = $('songs');
+			let selected = new Set();   // the selected song objects
+			let anchor = null;          // where a Shift-click range starts
+
 			function renderSongs() {
-				$('songs').innerHTML = songs.map((s, i) => `
-					<li class="${s.isNew ? 'new' : ''}">
+				selected = new Set(songs.filter(s => selected.has(s)));
+				const armed = selected.size > 0;
+				list.innerHTML = songs.map((s, i) => `
+					<li class="${s.isNew ? 'new' : ''}${selected.has(s) ? ' selected' : ''}" data-i="${i}" aria-selected="${selected.has(s)}">
+						<span class="grip" title="Drag to move">${GRIP}</span>
 						<span class="n">${i + 1}</span>
 						<span><span class="t">${esc(s.t)}</span> <span class="artist">· ${esc(s.a)}</span></span>
 						<button class="icon-btn${s.fav ? ' fav' : ''}" type="button" data-fav="${i}" title="Favourite" aria-pressed="${s.fav}">${HEART}</button>
-						<button class="icon-btn" type="button" data-del="${i}" title="Remove from the list">${CROSS}</button>
+						<button class="icon-btn${armed && selected.has(s) ? ' armed' : ''}" type="button" data-del="${i}" title="${armed && selected.has(s) && selected.size > 1 ? 'Remove the selected songs' : 'Remove from the list'}">${CROSS}</button>
 					</li>`).join('');
+				$('list-tip').hidden = !songs.length;
 			}
-			$('songs').addEventListener('click', e => {
-				const b = e.target.closest('button'); if (!b) return;
-				if (b.dataset.fav) { const s = songs[+b.dataset.fav]; s.fav = !s.fav; if (s.fav && !$('has-favs').checked) { $('has-favs').checked = true; $('fav-links').hidden = false; } }
-				if (b.dataset.del) songs.splice(+b.dataset.del, 1);
-				renderSongs(); update();
+
+			// ── Selecting ──
+			let justDragged = false;
+			list.addEventListener('click', e => {
+				if (justDragged) { justDragged = false; return; }
+				const li = e.target.closest('li'); if (!li) return;
+				const i = +li.dataset.i, s = songs[i];
+				const b = e.target.closest('button');
+				if (b && b.dataset.fav) {
+					s.fav = !s.fav;
+					if (s.fav && !$('has-favs').checked) { $('has-favs').checked = true; $('fav-links').hidden = false; }
+					renderSongs(); update(); return;
+				}
+				if (b && b.dataset.del) { removeSongs(selected.has(s) ? songs.filter(x => selected.has(x)) : [s]); return; }
+				if (e.shiftKey && anchor && songs.includes(anchor)) {
+					const a = songs.indexOf(anchor), [lo, hi] = a < i ? [a, i] : [i, a];
+					if (!(e.ctrlKey || e.metaKey)) selected.clear();
+					songs.slice(lo, hi + 1).forEach(x => selected.add(x));
+				} else if (e.ctrlKey || e.metaKey) {
+					selected.has(s) ? selected.delete(s) : selected.add(s);
+					anchor = s;
+				} else {
+					const only = selected.size === 1 && selected.has(s);
+					selected.clear(); if (!only) selected.add(s);
+					anchor = s;
+				}
+				list.focus({ preventScroll: true });
+				renderSongs();
 			});
+
+			// ── Dragging (the handle on any device; a row's body with a mouse) ──
+			let drag = null;
+			list.addEventListener('pointerdown', e => {
+				if (e.button !== 0) return;
+				const li = e.target.closest('li');
+				if (!li || e.target.closest('button')) return;
+				const onGrip = !!e.target.closest('.grip');
+				if (!onGrip && (e.pointerType !== 'mouse' || e.shiftKey || e.ctrlKey || e.metaKey)) return;
+				if (onGrip) e.preventDefault();
+				drag = { s: songs[+li.dataset.i], y: e.clientY, x: e.clientX, active: false, to: 0 };
+			});
+
+			function dropIndex(y) {
+				const rows = [...list.querySelectorAll('li')];
+				for (let i = 0; i < rows.length; i++) {
+					const r = rows[i].getBoundingClientRect();
+					if (y < r.top + r.height / 2) return i;
+				}
+				return rows.length;
+			}
+			function placeLine(to) {
+				const rows = list.querySelectorAll('li');
+				drag.line.style.top = (to < rows.length ? rows[to].offsetTop : rows[rows.length - 1].offsetTop + rows[rows.length - 1].offsetHeight) + 'px';
+			}
+			function autoScroll() {
+				if (!drag || !drag.active) return;
+				const r = list.getBoundingClientRect(), edge = 40;
+				let dy = 0;
+				if (drag.lastY < r.top + edge) dy = -Math.ceil((r.top + edge - drag.lastY) / 4);
+				else if (drag.lastY > r.bottom - edge) dy = Math.ceil((drag.lastY - (r.bottom - edge)) / 4);
+				if (dy) { list.scrollTop += dy; drag.to = dropIndex(drag.lastY); placeLine(drag.to); }
+				requestAnimationFrame(autoScroll);
+			}
+
+			document.addEventListener('pointermove', e => {
+				if (!drag) return;
+				if (!drag.active) {
+					if (Math.abs(e.clientY - drag.y) < 5 && Math.abs(e.clientX - drag.x) < 5) return;
+					if (!selected.has(drag.s)) { selected = new Set([drag.s]); anchor = drag.s; renderSongs(); }
+					drag.active = true;
+					drag.items = songs.filter(x => selected.has(x));
+					list.querySelectorAll('li').forEach(li => { if (selected.has(songs[+li.dataset.i])) li.classList.add('dragging'); });
+					drag.line = document.createElement('div'); drag.line.className = 'drop-line'; list.appendChild(drag.line);
+					drag.ghost = document.createElement('div'); drag.ghost.className = 'drag-ghost';
+					drag.ghost.textContent = drag.items.length > 1 ? `${drag.items.length} songs` : drag.items[0].t;
+					document.body.appendChild(drag.ghost);
+					document.body.classList.add('is-dragging');
+					requestAnimationFrame(autoScroll);
+				}
+				drag.lastY = e.clientY;
+				drag.ghost.style.left = (e.clientX + 14) + 'px';
+				drag.ghost.style.top = (e.clientY + 10) + 'px';
+				drag.to = dropIndex(e.clientY);
+				placeLine(drag.to);
+			});
+
+			function endDrag(cancel) {
+				if (!drag) return;
+				const d = drag; drag = null;
+				if (!d.active) return;
+				d.line.remove(); d.ghost.remove();
+				document.body.classList.remove('is-dragging');
+				justDragged = true; setTimeout(() => { justDragged = false; }, 0);
+				if (cancel) { renderSongs(); return; }
+				// Put the moved songs back in at the drop point, keeping their order
+				const moving = new Set(d.items);
+				const before = songs.slice(0, d.to).filter(x => !moving.has(x)).length;
+				const rest = songs.filter(x => !moving.has(x));
+				rest.splice(before, 0, ...d.items);
+				songs = rest;
+				renderSongs(); update();
+			}
+			document.addEventListener('pointerup', () => endDrag(false));
+			document.addEventListener('pointercancel', () => endDrag(true));
+
+			// ── Keyboard: Delete / Backspace, Escape, Alt + arrows, Ctrl+A, Ctrl+Z ──
+			document.addEventListener('keydown', e => {
+				if ($('confirm').open) return;
+				const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
+				if (typing) return;
+				if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && undoState) { e.preventDefault(); undo(); return; }
+				if (drag && drag.active && e.key === 'Escape') { endDrag(true); return; }
+				if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && document.activeElement === list) {
+					e.preventDefault(); selected = new Set(songs); renderSongs(); return;
+				}
+				if (!selected.size) return;
+				if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeSongs(songs.filter(x => selected.has(x))); }
+				else if (e.key === 'Escape') { selected.clear(); renderSongs(); }
+				else if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+					e.preventDefault();
+					const up = e.key === 'ArrowUp';
+					const idx = songs.map((x, i) => selected.has(x) ? i : -1).filter(i => i >= 0);
+					if (up ? idx[0] === 0 : idx[idx.length - 1] === songs.length - 1) return;
+					(up ? idx : idx.reverse()).forEach(i => { const j = up ? i - 1 : i + 1; [songs[i], songs[j]] = [songs[j], songs[i]]; });
+					renderSongs(); update();
+					const first = list.querySelector('li.selected'); if (first) first.scrollIntoView({ block: 'nearest' });
+				}
+			});
+
+			// ── Removing, with a check first for several songs and an Undo after ──
+			function ask(text) {
+				return new Promise(resolve => {
+					const d = $('confirm');
+					$('confirm-text').textContent = text;
+					const done = v => { d.close(); $('confirm-yes').onclick = $('confirm-no').onclick = d.oncancel = null; resolve(v); };
+					$('confirm-yes').onclick = () => done(true);
+					$('confirm-no').onclick = () => done(false);
+					d.oncancel = e => { e.preventDefault(); done(false); };
+					d.showModal(); $('confirm-yes').focus();
+				});
+			}
+			async function removeSongs(items) {
+				if (!items.length) return;
+				if (items.length > 1 && !(await ask(`Remove these ${items.length} songs from the list?`))) return;
+				const gone = new Set(items);
+				undoState = { songs: songs.slice(), selected: new Set(items) };
+				songs = songs.filter(x => !gone.has(x));
+				selected.clear();
+				renderSongs(); update();
+				toast(items.length > 1 ? `Removed ${items.length} songs.` : `Removed “${items[0].t}”.`);
+				list.focus({ preventScroll: true });
+			}
+			let undoState = null, toastTimer = 0;
+			function toast(text) {
+				$('toast-text').textContent = text;
+				$('toast').classList.remove('hide');
+				clearTimeout(toastTimer);
+				toastTimer = setTimeout(() => { $('toast').classList.add('hide'); undoState = null; }, 8000);
+			}
+			function undo() {
+				if (!undoState) return;
+				songs = undoState.songs; selected = undoState.selected; undoState = null;
+				clearTimeout(toastTimer); $('toast').classList.add('hide');
+				renderSongs(); update();
+			}
+			$('toast-undo').addEventListener('click', undo);
 
 			// ── Step 5: artwork ───────────────────────────────────
 			const artPath = () => `artwork/${$('category').value}/${$('id').value || 'name'}.jpg`;
