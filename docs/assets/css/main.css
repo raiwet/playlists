@@ -120,11 +120,17 @@ a, a:visited {
 .grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-	gap: 1.25rem;
+	gap: 1.6rem 1.25rem;
 }
 
 .tile {
-	position: relative;
+	display: block;
+	color: var(--text);
+	text-decoration: none;
+}
+
+/* The cover: square, rounded, with room for the outline below */
+.tile-art {
 	display: block;
 	overflow: hidden;
 	aspect-ratio: 1;
@@ -142,36 +148,36 @@ a, a:visited {
 	object-fit: cover;
 }
 
-/* Shade the bottom so the name is readable on any artwork */
-.tile::after {
-	content: '';
-	position: absolute;
-	inset: 0;
-	background: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent 45%);
-}
-
+/* The name sits under the cover */
 .tile-name {
-	position: absolute;
-	left: 0.9rem;
-	bottom: 0.7rem;
-	z-index: 1;
-	color: #ffffff;
-	font-size: 1.15rem;
+	display: block;
+	margin-top: 0.85rem;
+	padding: 0 0.15rem;
+	font-size: 1.05rem;
 	font-weight: 700;
-	line-height: 1.2;
+	line-height: 1.25;
+	transition: color 0.3s;
 }
 
 /* A thick border in the day's colour, with a small gap around the cover:
    when tabbed to with the keyboard… */
 .tile:focus-visible {
+	outline: none;
+}
+
+.tile:focus-visible .tile-art {
 	outline-color: var(--brand);
 }
 
 /* …and on hover, but only on devices with a mouse or trackpad, so tapping
    a cover on a phone doesn't leave it outlined */
 @media (hover: hover) {
-	.tile:hover {
+	.tile:hover .tile-art {
 		outline-color: var(--brand);
+	}
+
+	.tile:hover .tile-name {
+		color: var(--brand);
 	}
 }
 
@@ -410,13 +416,12 @@ a, a:visited {
 
 	.grid {
 		grid-template-columns: repeat(2, 1fr);
-		gap: 0.9rem;
+		gap: 1.2rem 0.9rem;
 	}
 
 	.tile-name {
-		left: 0.7rem;
-		bottom: 0.55rem;
-		font-size: 1rem;
+		margin-top: 0.55rem;
+		font-size: 0.95rem;
 	}
 
 	/* Artwork on top, details underneath */

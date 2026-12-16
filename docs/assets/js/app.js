@@ -64,7 +64,7 @@
 			const list = playlists.filter(p => !first || (p.category || first) === id);
 			document.getElementById('grid').innerHTML = list.length ? list.map(p => `
 				<a class="tile" href="?p=${encodeURIComponent(p.id)}">
-					<img src="${esc(p.artwork)}" alt="" width="800" height="800" loading="lazy">
+					<span class="tile-art"><img src="${esc(p.artwork)}" alt="" width="800" height="800" loading="lazy"></span>
 					<span class="tile-name">${esc(p.title)}</span>
 				</a>`).join('') : '<p class="empty">No playlists here yet.</p>';
 
