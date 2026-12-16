@@ -135,7 +135,7 @@
 						<div class="actions" style="margin-top:0.75rem">
 							<button class="pill" type="button" id="art-save" disabled>Download artwork</button>
 						</div>
-						<p class="hint" id="art-where"></p>
+						<p class="hint" id="art-where" style="font-size:0.9rem;color:var(--text)"></p>
 					</div>
 				</div>
 			</section>
@@ -406,7 +406,9 @@
 				$('art-save').disabled = !artChosen;
 				$('art-where').innerHTML = artChosen
 					? `Download it, then put it in the <code>artwork/${$('category').value}/</code> folder as <code>${id}.jpg</code>.`
-					: (original ? `Keeping the current artwork (<code>${esc(path)}</code>). Choose an image to replace it.` : `Choose an image for the cover.`);
+					: (original
+						? `Keeping the current artwork (<code>${esc(path)}</code>). Choose an image to replace it, or save a new cover there yourself.`
+						: `Save your cover as <code>${esc(path)}</code> (a square image, about 800 × 800), or choose an image above to have it made for you. Using a .png? Change the end of the artwork line in the result to <code>.png</code>.`);
 				const links = pre => ['apple', 'spotify', 'youtube'].map(s => `\t\t\t${s}: ${str($(pre + s).value.trim())},`).join('\n');
 				const out = [
 					'\t{',

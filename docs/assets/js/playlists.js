@@ -36,7 +36,10 @@ const categories = [
 	{ id: "annual",     name: "Annual",     icon: "calendar-days" },
 	{ id: "activities", name: "Activities", icon: "person-hiking" },
 	{ id: "genres",     name: "Genres",     icon: "guitar" },
+	{ id: "curated",    name: "Curated",    icon: "sparkles" },
+	{ id: "other",      name: "Other",      icon: "shapes" },
 ];
+// A category only shows up as a pill once it has at least one playlist.
 
 const playlists = [
 	{

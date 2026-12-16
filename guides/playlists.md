@@ -17,7 +17,7 @@ site first.
 | File | What it is |
 |---|---|
 | `assets/js/playlists.js` | **The only file you normally edit**: every playlist and its songs |
-| `artwork/annual/`, `artwork/activities/`, `artwork/genres/` | Square cover images, about 800 × 800 px, JPG or PNG, one folder per category |
+| `artwork/annual/`, `artwork/activities/`, `artwork/genres/`, `artwork/curated/`, `artwork/other/` | Square cover images, about 800 × 800 px, JPG or PNG, one folder per category |
 | `import/index.html` | The import tool (raiwet.ca/playlists/import/): builds or updates a whole playlist entry |
 | `assets/js/app.js` | Builds the pages from `playlists.js` (no need to edit) |
 | `assets/css/main.css` | The look |
@@ -139,3 +139,12 @@ odd song can end up as a different version or go missing.
   too if you'd like to swap the music-note icon later.
 - In light mode, the pills' text is a darker shade of the day's colour, matching
   the top navigation (set in `assets/css/main.css` under "Pill buttons").
+
+## Categories
+
+Annual, Activities, Genres, Curated (✨) and Other (shapes) are set at the
+top of `assets/js/playlists.js`. A category's pill only appears once at least
+one playlist uses it, so Curated and Other stay hidden until you add one. To
+add a category, add a line there with an icon name from `assets/js/app.js`,
+and make a matching `artwork/<id>/` folder.
+

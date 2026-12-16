@@ -1,6 +1,8 @@
 # Change notes: raiwet.ca/playlists
 
 ## December 16, 2026
+- New Curated and Other categories. Category pills only appear once a
+  playlist uses them.
 - Back in its own repo (it was briefly a folder in the main site's repo).
 - "Favourites" switch below the streaming buttons; the buttons light up in
   each service's colour on hover (Apple black/white, Spotify green, YouTube red).
