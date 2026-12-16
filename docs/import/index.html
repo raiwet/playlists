@@ -100,7 +100,7 @@
 				<div class="boxes">
 					<div class="box">
 						<label for="full">Full playlist</label>
-						<small>Apple Music: File → Library → Export Playlist… · Spotify: an Exportify CSV · YouTube Music or anything else: a CSV or JSON export with title and artist columns (e.g. the free YTM Playlist Exporter add-on, PlaylistGo, Soundiiz or Free Your Music) · or lines like <em>Title - Artist</em></small>
+						<small>Apple Music: File → Library → Export Playlist… on a Mac, or a SongShift JSON export · Spotify: an Exportify CSV · YouTube Music or anything else: a CSV or JSON export with title and artist columns (e.g. the free YTM Playlist Exporter add-on, PlaylistGo, Soundiiz or Free Your Music) · or lines like <em>Title - Artist</em></small>
 						<input type="file" id="full-file" accept=".txt,.csv,.tsv,.json,text/plain,text/csv,application/json">
 						<textarea id="full" spellcheck="false" placeholder="Paste here…"></textarea>
 					</div>
@@ -218,7 +218,10 @@
 							else if (a && typeof a === 'object') a = a.name || '';
 							if (t) songs.push(a ? [String(t).trim(), cleanArtist(a), pl] : [...splitVideoTitle(String(t).trim()), pl]);
 						});
-						if (Array.isArray(data)) take(data, '');
+						// SongShift and similar: a list of playlists, each with its own tracks
+						const isList = x => x && typeof x === 'object' && Array.isArray(x.tracks || x.songs || x.items);
+						if (Array.isArray(data) && data.some(isList)) data.filter(isList).forEach(p => take(p.tracks || p.songs || p.items, p.name || p.title || ''));
+						else if (Array.isArray(data)) take(data, '');
 						else if (Array.isArray(data.playlists)) data.playlists.forEach(p => take(p.tracks || p.songs || p.items, p.name || p.title || ''));
 						else take(data.tracks || data.songs || data.items, data.name || data.title || '');
 						return { songs, playlists: [...new Set(songs.map(s => s[2]).filter(Boolean))] };
@@ -311,6 +314,8 @@
 			function refreshPicker() {
 				const names = parseAll($('full').value, false).playlists;
 				pickWrap.hidden = names.length < 2;
+				// One named playlist and no name typed yet: use its name
+				if (names.length === 1 && !$('title').value.trim()) { $('title').value = names[0]; $('title').dispatchEvent(new Event('input')); }
 				const opts = names.map(n => `<option>${n.replace(/</g, '&lt;')}</option>`).join('');
 				pickFull.innerHTML = opts;
 				pickFavs.innerHTML = '<option value="">(none)</option>' + opts;
