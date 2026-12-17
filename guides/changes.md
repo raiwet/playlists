@@ -1,6 +1,11 @@
 # Change notes: raiwet.ca/playlists
 
 
+
+## December 17, 2026: share button on the cover
+- Each playlist page has a share button: a large circle in the day's colour
+  in the middle of the cover, shown on hover (or after a tap on a phone).
+  It replaces the Share button that was in the top navigation.
 ## December 17, 2026: tinted grey text
 - The grey text (dates, song counts, artists, the import tool's hints) now
   uses the main site's `--text-muted`: grey with a tint of the day's colour,

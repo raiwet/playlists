@@ -145,8 +145,9 @@ Check each playlist after its first sync. Matching isn't perfect, and the
 odd song can end up as a different version or go missing.
 
 ## Notes
-- Sharing uses the Share button in the top navigation, which shares the
-  playlist you're on (and whether Favourites is switched on).
+- Each playlist page has a share button in the middle of its cover. It
+  appears when you hover over the cover (on a phone, tap the cover first)
+  and shares the playlist as it is: with Favourites on, it shares those.
 - The footer shows on the grid only, not on individual playlists. It's the
   main site's (`/assets/js/footer.js` and `/assets/css/footer.css`).
 - The YouTube Music button uses the real YouTube Music logo, from Simple Icons

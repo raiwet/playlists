@@ -16,6 +16,8 @@
 		// YouTube Music logo from Simple Icons (simpleicons.org, CC0)
 		'youtube-music': '<svg class="fa fa-youtube-music" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z"/></svg>',
 		"chevron-left": '<svg class="fa fa-chevron-left" viewBox="0 0 320 512" aria-hidden="true"><path d="M9 233Q0 243 0 256Q0 269 9 279L201 471Q211 480 224 480Q237 480 247 471Q256 461 256 448Q256 435 247 425L77 256L247 87Q256 77 256 64Q256 51 247 41Q237 32 224 32Q211 32 201 41L9 233Z"/></svg>',
+		"share": '<svg class="fa fa-share" viewBox="0 0 512 512" aria-hidden="true"><path d="M307 35Q289 44 288 64V128H176Q101 130 52 180Q2 229 0 304Q1 360 22 397Q42 434 66 454Q90 473 100 478Q104 480 108 480Q126 478 128 460Q127 449 118 441Q111 434 104 420Q97 407 96 384Q97 343 124 316Q151 289 192 288H288V352Q289 372 307 381Q326 389 341 376L501 232Q512 222 512 208Q512 194 501 184L341 40Q326 27 307 35Z"/></svg>',
+		"check": '<svg class="fa fa-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 		"heart": '<svg class="fa fa-heart" viewBox="0 0 512 512" aria-hidden="true"><path d="M48 300 228 469Q240 480 256 480Q272 480 284 469L464 300Q511 256 512 191V185Q511 131 478 93Q445 54 393 44Q358 39 325 49Q293 59 268 84L256 96L244 84Q219 59 187 49Q154 39 119 44Q67 54 34 93Q1 131 0 185V191Q1 256 48 300Z"/></svg>',
 		"spotify": '<svg class="fa fa-spotify" viewBox="0 0 496 512" aria-hidden="true"><path d="M248 8Q179 9 123 42Q67 75 34 131Q1 187 0 256Q1 325 34 381Q67 437 123 470Q179 503 248 504Q317 503 373 470Q429 437 462 381Q495 325 496 256Q495 187 462 131Q429 75 373 42Q317 9 248 8ZM349 373Q343 373 338 369Q291 342 238 337Q185 333 131 345Q130 345 129 346Q123 347 119 347Q104 346 104 332Q105 317 117 315Q179 301 240 305Q300 310 354 341Q364 345 364 358Q362 372 349 373ZM376 307Q369 307 365 304Q364 303 363 303Q315 275 252 266Q188 257 125 274Q123 274 121 275Q117 276 113 276Q95 275 93 257Q93 241 109 236Q129 230 153 226Q176 223 207 223Q307 223 384 268Q395 275 395 288Q393 306 376 307ZM407 231Q400 231 394 227Q337 195 257 188Q178 180 113 198Q112 198 111 198Q106 200 100 200Q78 198 77 177Q79 156 94 153Q147 137 212 137Q267 137 321 149Q374 161 417 185Q429 191 430 208Q427 230 407 231Z"/></svg>',
 		"itunes-note": '<svg class="fa fa-itunes-note" viewBox="0 0 384 512" aria-hidden="true"><path d="M382 388Q370 429 327 436Q309 440 293 439Q277 437 262 426Q244 410 244 389Q243 368 260 352Q271 341 289 336Q306 331 330 327Q333 326 336 326Q345 325 352 318Q352 318 352 318Q355 316 356 308Q357 300 357 266Q356 233 356 155Q357 139 339 143Q332 144 288 152Q245 161 202 169Q159 177 154 177Q154 178 154 178Q139 179 140 194Q140 276 140 323Q141 373 140 394Q140 416 140 422Q139 429 138 434Q131 461 108 473Q94 480 76 483Q57 486 44 484Q11 476 2 448Q-6 420 15 397Q27 386 44 381Q61 376 85 372Q89 372 92 371Q101 370 107 364Q111 359 112 330Q113 301 113 260Q113 220 112 180Q112 146 112 122Q112 98 113 94Q114 86 120 81Q128 75 133 75Q211 61 258 52Q324 39 345 36Q366 32 366 32Q383 32 384 50Q384 173 384 241Q384 312 384 342Q384 372 383 378Q383 385 382 388Z"/></svg>',
@@ -127,7 +129,10 @@
 		app.innerHTML = `
 			${back}
 			<section class="playlist-header">
-				<img class="artwork" src="${esc(cover(p))}" alt="${esc(p.title)} playlist artwork" width="800" height="800">
+				<div class="artwork-wrap" id="artwork-wrap">
+					<img class="artwork" src="${esc(cover(p))}" alt="${esc(p.title)} playlist artwork" width="800" height="800">
+					<button class="artwork-share" type="button" id="share" aria-label="Share this playlist" title="Share this playlist">${icons.share}</button>
+				</div>
 				<div class="playlist-info">
 					<h1>${esc(p.title)}</h1>
 					<ul class="dots meta" id="meta"></ul>
@@ -155,7 +160,6 @@
 				.filter(s => links[s.key])
 				.map(s => `<a class="pill service-${s.key}" href="${esc(links[s.key])}" target="_blank" rel="noopener">${icons[s.icon]}${s.name}</a>`)
 				.join('');
-			// (Sharing is done with the Share button in the top navigation)
 
 			document.getElementById('tracks').innerHTML = tracks.map(([title, artist, mark]) => `
 				<li>
@@ -174,5 +178,35 @@
 		const sw = document.getElementById('fav-switch');
 		if (sw) sw.addEventListener('change', () => render(sw.checked));
 		render(favourites);
+
+		// Share button over the cover: appears on hover (or the first tap on a
+		// phone), then opens the share sheet, or copies the link where there isn't one.
+		// It shares the page as it is, so with Favourites on, it shares the favourites.
+		const wrap = document.getElementById('artwork-wrap');
+		const shareButton = document.getElementById('share');
+		wrap.addEventListener('click', e => {
+			if (e.target.closest('.artwork-share')) return;
+			wrap.classList.toggle('show-share');
+		});
+		document.addEventListener('click', e => {
+			if (!wrap.contains(e.target)) wrap.classList.remove('show-share');
+		});
+		shareButton.addEventListener('click', async () => {
+			const data = { title: `${p.title} · Playlists · Michael Raiwet`, url: location.href };
+			try {
+				if (navigator.share) await navigator.share(data);
+				else {
+					await navigator.clipboard.writeText(data.url);
+					shareButton.innerHTML = icons.check;
+					shareButton.setAttribute('aria-label', 'Link copied');
+					shareButton.title = 'Link copied';
+					setTimeout(() => {
+						shareButton.innerHTML = icons.share;
+						shareButton.setAttribute('aria-label', 'Share this playlist');
+						shareButton.title = 'Share this playlist';
+					}, 1800);
+				}
+			} catch (err) {}  // closing the share sheet isn't an error worth showing
+		});
 	}
 })();

@@ -193,12 +193,75 @@ a, a:visited {
 	margin-bottom: 2.25rem;
 }
 
-.artwork {
+.artwork-wrap {
+	position: relative;
 	flex: none;
 	width: 280px;
+}
+
+.artwork {
+	display: block;
+	width: 100%;
 	height: auto;
 	border-radius: 16px;
 	box-shadow: 0 10px 24px color-mix(in srgb, var(--accent-color) 25%, transparent);
+}
+
+/* Share button: a large circle in the day's colour, in the middle of the
+   cover. Hidden until you hover over the cover (or tap it on a phone). */
+.artwork-share {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	width: 96px;
+	height: 96px;
+	margin: auto;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--logo-1);
+	color: #ffffff;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+	cursor: pointer;
+	opacity: 0;
+	transform: scale(0.85);
+	pointer-events: none;  /* can't be tapped while hidden */
+	transition: opacity 0.25s, transform 0.25s, background 0.25s;
+}
+
+.artwork-share .fa {
+	width: 40px;
+	height: 40px;
+	fill: currentColor;
+}
+
+.artwork-share .fa-share {
+	margin-left: 4px;  /* the arrow looks centred when nudged right */
+}
+
+.artwork-wrap.show-share .artwork-share,
+.artwork-share:focus-visible {
+	opacity: 1;
+	transform: scale(1);
+	pointer-events: auto;
+}
+
+.artwork-share:focus-visible {
+	outline: 3px solid #ffffff;
+	outline-offset: 3px;
+}
+
+@media (hover: hover) {
+	.artwork-wrap:hover .artwork-share {
+		opacity: 1;
+		transform: scale(1);
+		pointer-events: auto;
+	}
+
+	.artwork-share:hover {
+		background: color-mix(in srgb, var(--logo-1) 85%, #000000);
+	}
 }
 
 .playlist-info h1 {
@@ -396,7 +459,7 @@ a, a:visited {
 		gap: 1.25rem;
 	}
 
-	.artwork {
+	.artwork-wrap {
 		width: 100%;
 		max-width: 360px;
 	}
