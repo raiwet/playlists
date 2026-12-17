@@ -1,5 +1,10 @@
 # Change notes: raiwet.ca/playlists
 
+
+## December 17, 2026: tinted grey text
+- The grey text (dates, song counts, artists, the import tool's hints) now
+  uses the main site's `--text-muted`: grey with a tint of the day's colour,
+  and easier to read than before (at least 4.5:1 contrast in every scheme).
 ## December 17, 2026 cleanup
 - Each playlist's songs moved out of `playlists.js` into their own file,
   next to its cover: `library/annual/2025.js` and `library/annual/2025.jpg`.

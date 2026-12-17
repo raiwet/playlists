@@ -20,7 +20,7 @@
 /* ── 1. Base ─────────────────────────────────── */
 
 html {
-	--muted: rgba(0, 0, 0, 0.55);
+	--muted: var(--text-muted);  /* grey with a tint of the day's colour, from schemes.css */
 	--rule: color-mix(in srgb, var(--accent-color-grey) 45%, transparent);
 	overscroll-behavior-x: none;
 	scrollbar-gutter: stable;  /* keeps the page from shifting when the scroll bar comes and goes */
@@ -421,10 +421,6 @@ a, a:visited {
 /* ── 8. Dark mode (colours come from schemes.css) ── */
 
 @media screen and (prefers-color-scheme: dark) {
-	html {
-		--muted: rgba(255, 255, 255, 0.55);
-	}
-
 	/* The lighter logo colour, brightened, like the nav */
 	.pill {
 		color: color-mix(in srgb, var(--logo-2) 65%, #ffffff);
