@@ -53,6 +53,15 @@
 		document.head.appendChild(script);
 	});
 
+	// Sorting within a category, by title: "newest" (2026, 2025…), "a-z" or "list"
+	const byTitle = (a, b) => String(a.title).localeCompare(String(b.title), 'en-CA', { numeric: true, sensitivity: 'base' });
+	const sorted = (list, category) => {
+		const how = ((typeof categories !== 'undefined' ? categories : []).find(c => c.id === category) || {}).sort;
+		if (how === 'newest') return [...list].sort((a, b) => byTitle(b, a));
+		if (how === 'a-z') return [...list].sort(byTitle);
+		return list;
+	};
+
 	// Categories that have at least one playlist, in order. The first is the default.
 	const usedCategories = (typeof categories !== 'undefined' ? categories : [])
 		.filter(c => playlists.some(p => p.category === c.id));
@@ -78,7 +87,7 @@
 
 		const render = id => {
 			current = id;
-			const list = playlists.filter(p => !first || (p.category || first) === id);
+			const list = sorted(playlists.filter(p => !first || (p.category || first) === id), id);
 			document.getElementById('grid').innerHTML = list.length ? list.map(p => `
 				<a class="tile" href="?p=${encodeURIComponent(p.id)}">
 					<span class="tile-art"><img src="${esc(cover(p))}" alt="" width="800" height="800" loading="lazy"></span>

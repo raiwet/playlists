@@ -35,12 +35,18 @@
 // when someone opens raiwet.ca/playlists. Rename them freely; the id is what
 // each playlist's `category` refers to. `icon` is one of the icons listed at
 // the top of assets/js/app.js (guides/playlists.md explains adding another).
+//
+// `sort` sets the order of the covers in that category, by title:
+//   "newest"  highest number first (2026, 2025, 2024…), for years
+//   "a-z"     alphabetical (numbers inside titles count as numbers)
+//   "list"    the order the playlists are listed below
+// So the order of the list below only matters for "list" categories.
 const categories = [
-	{ id: "annual",     name: "Annual",     icon: "calendar-days" },
-	{ id: "activities", name: "Activities", icon: "person-hiking" },
-	{ id: "genres",     name: "Genres",     icon: "guitar" },
-	{ id: "curated",    name: "Curated",    icon: "sparkles" },
-	{ id: "other",      name: "Other",      icon: "shapes" },
+	{ id: "annual",     name: "Annual",     icon: "calendar-days", sort: "newest" },
+	{ id: "activities", name: "Activities", icon: "person-hiking", sort: "a-z" },
+	{ id: "genres",     name: "Genres",     icon: "guitar",        sort: "a-z" },
+	{ id: "curated",    name: "Curated",    icon: "sparkles",      sort: "a-z" },
+	{ id: "other",      name: "Other",      icon: "shapes",        sort: "a-z" },
 ];
 // A category only shows up as a pill once it has at least one playlist.
 

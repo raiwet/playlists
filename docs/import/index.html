@@ -343,7 +343,9 @@
 
 			$('category').innerHTML = cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
 			$('existing').innerHTML += cats.map(c => {
+				const byTitle = (a, b) => String(a.title).localeCompare(String(b.title), 'en-CA', { numeric: true, sensitivity: 'base' });
 				const mine = lists.filter(p => p.category === c.id);
+				if (c.sort === 'newest') mine.sort((a, b) => byTitle(b, a)); else if (c.sort === 'a-z') mine.sort(byTitle);
 				return mine.length ? `<optgroup label="${c.name}">${mine.map(p => `<option value="${p.id}">${p.title}</option>`).join('')}</optgroup>` : '';
 			}).join('');
 			$('updated').value = today();
@@ -720,7 +722,7 @@
 				].join('\n');
 				$('result-how').innerHTML = original
 					? `In <code>assets/js/playlists.js</code>, replace the block for <b>${esc(original.title)}</b> (from its <code>{</code> to its <code>},</code>) with this. It holds the details, links and date, so do this even if only the songs changed.`
-					: `In <code>assets/js/playlists.js</code>, paste this inside <code>const playlists = [</code> … <code>];</code>, where you want it to appear among its category.`;
+					: `In <code>assets/js/playlists.js</code>, paste this inside <code>const playlists = [</code> … <code>];</code>${(cats.find(c => c.id === p.category) || {}).sort === 'list' ? ', where you want it to appear among its category' : ' (anywhere: the category sorts itself)'}.`;
 			}
 
 			const copy = async (box, button) => {

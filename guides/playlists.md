@@ -75,8 +75,8 @@ raiwet.ca/playlists/import/ builds everything for you.
    1. **The songs file:** click **Download** and save it in the folder the
       tool names (for an update, it replaces the old file).
    2. **The entry in playlists.js:** click **Copy**. For a new playlist, paste
-      it inside `const playlists = [ … ];` where you want it among its
-      category. For an existing one, replace its whole block (from its `{` to
+      it anywhere inside `const playlists = [ … ];` (each category sorts
+      itself; see Categories below). For an existing one, replace its whole block (from its `{` to
       its `},`). Do this even when only the songs changed: it holds the date.
 
 Then upload the changed files to GitHub. The site updates in a minute or two.
@@ -92,7 +92,7 @@ Everything runs in your browser; nothing is uploaded anywhere.
   `["Song title", "Artist", "fav"],` for a song that's also on the favourites
   playlist. Songs show in the order listed.
 - **Details:** each playlist's block in `playlists.js` explains its lines at
-  the top of the file. Playlists show in list order within their category.
+  the top of the file. Their order in the file doesn't matter (see below).
 - **A .png cover:** add `artwork: "2025.png",` to the playlist's block.
   Without that line, the cover is `<id>.jpg`.
 
@@ -101,6 +101,14 @@ Everything runs in your browser; nothing is uploaded anywhere.
 Annual, Activities, Genres, Curated (✨) and Other (shapes) are the
 `categories` list at the top of `playlists.js`, where you can rename, reorder
 or add one. A category's pill only appears once at least one playlist uses it.
+
+Each category sorts its own covers, by title, with its `sort` setting:
+- `"newest"`: highest number first (2026, 2025, 2024…). Annual uses this, so
+  older years can be added anywhere and still land in order.
+- `"a-z"`: alphabetical, with numbers counted as numbers (so "90s Rock"
+  comes before "Ambient", and "Mix 2" before "Mix 10"). The other categories
+  use this.
+- `"list"`: the order they're listed in `playlists.js`, for hand-picked order.
 
 Each category has an icon from the `icons` list at the top of
 `assets/js/app.js`. To use a different one, get its SVG as described in

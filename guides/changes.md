@@ -11,6 +11,9 @@
   changes category or short name).
 - The footer now comes from the main site (`footer.js` and `footer.css`),
   like the nav. It sits a little higher on desktop, matching the homepage.
+- Each category now sorts its own covers: Annual newest first, the others
+  A–Z (the `sort` setting in `categories`). The order in `playlists.js` no
+  longer matters.
 - Tidied: removed two unused icons, an unused CSS variable and a duplicate
   dark-mode block; the import tool's `style=""` attributes are now classes.
 
