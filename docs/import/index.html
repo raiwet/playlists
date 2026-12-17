@@ -60,14 +60,14 @@
 			dialog.confirm p { margin: 0 0 1rem; }
 			dialog.confirm .actions { justify-content: flex-end; margin: 0; }
 			/* iOS-style scrollbars: thin, rounded, no track or arrows */
-			.songs::-webkit-scrollbar, #result::-webkit-scrollbar { width: 12px; height: 12px; }
-			.songs::-webkit-scrollbar-track, #result::-webkit-scrollbar-track { background: transparent; }
-			.songs::-webkit-scrollbar-button, #result::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-			.songs::-webkit-scrollbar-corner, #result::-webkit-scrollbar-corner { background: transparent; }
-			.songs::-webkit-scrollbar-thumb, #result::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 12px; background: color-mix(in srgb, var(--text) 30%, transparent) padding-box; }
-			.songs::-webkit-scrollbar-thumb:hover, #result::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--text) 50%, transparent); }
+			.songs::-webkit-scrollbar, .tool-out::-webkit-scrollbar { width: 12px; height: 12px; }
+			.songs::-webkit-scrollbar-track, .tool-out::-webkit-scrollbar-track { background: transparent; }
+			.songs::-webkit-scrollbar-button, .tool-out::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+			.songs::-webkit-scrollbar-corner, .tool-out::-webkit-scrollbar-corner { background: transparent; }
+			.songs::-webkit-scrollbar-thumb, .tool-out::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 12px; background: color-mix(in srgb, var(--text) 30%, transparent) padding-box; }
+			.songs::-webkit-scrollbar-thumb:hover, .tool-out::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--text) 50%, transparent); }
 			@supports not selector(::-webkit-scrollbar) {
-				.songs, #result { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 30%, transparent) transparent; }
+				.songs, .tool-out { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 30%, transparent) transparent; }
 			}
 			.icon-btn { padding: 0.25rem; border: 0; background: none; cursor: pointer; color: var(--muted); line-height: 0; }
 			.icon-btn svg { width: 1.1rem; height: 1.1rem; fill: currentColor; }
@@ -75,7 +75,16 @@
 			.icon-btn:hover { color: var(--brand); }
 			.art { display: flex; gap: 1.25rem; align-items: flex-start; flex-wrap: wrap; margin-bottom: 1rem; }
 			.art canvas, .art img { width: 160px; height: 160px; border-radius: 12px; background: var(--pill-bg); object-fit: cover; }
-			#result { height: 18rem; }
+			.gap-below { margin-bottom: 1rem; }
+			.gap-above { margin-top: 0.75rem; }
+			.art-side { flex: 1; min-width: 14rem; }
+			.hint.where { font-size: 0.9rem; color: var(--text); }
+			.result-part { margin-bottom: 1.75rem; }
+			.result-part h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+			.result-part .hint { margin: 0 0 0.75rem; }
+			#result { height: 14rem; }
+			#result-songs { height: 18rem; }
+			.notice { margin: 0 0 1.25rem; padding: 0.6rem 0.9rem; border-left: 4px solid var(--brand); background: var(--pill-bg); border-radius: 0 10px 10px 0; font-size: 0.92rem; }
 			.pill:disabled { opacity: 0.5; cursor: default; }
 			@media (max-width: 700px) { .grid, .boxes { grid-template-columns: 1fr; } }
 		</style>
@@ -84,7 +93,7 @@
 		<div class="tool-back"><a class="pill" href="../">← All playlists</a></div>
 		<main class="tool">
 			<h1>Playlist import tool</h1>
-			<p>Builds a whole playlist entry for <code>assets/js/playlists.js</code>: details, links, songs with favourites, and square artwork. Start a new playlist or update one you already have. Nothing here leaves your browser.</p>
+			<p>Builds everything for one playlist: its songs file and cover for the <code>library</code> folder, and its entry for <code>assets/js/playlists.js</code>. Start a new playlist or update one you already have. Nothing here leaves your browser.</p>
 
 			<section class="step">
 				<h2><span class="num">1</span>New or existing?</h2>
@@ -121,7 +130,7 @@
 					<div class="field"><label for="f-spotify">Favourites on Spotify</label><input type="url" id="f-spotify"></div>
 					<div class="field"><label for="f-youtube">Favourites on YouTube Music</label><input type="url" id="f-youtube"></div>
 				</div>
-				<p class="hint" style="margin-bottom:1rem">Leave a link empty to hide that button.</p>
+				<p class="hint gap-below">Leave a link empty to hide that button.</p>
 			</section>
 
 			<section class="step">
@@ -159,22 +168,35 @@
 				<div class="art">
 					<img id="art-current" alt="" hidden>
 					<canvas id="art-canvas" width="800" height="800" hidden></canvas>
-					<div style="flex:1;min-width:14rem">
+					<div class="art-side">
 						<input type="file" id="art-file" accept="image/*">
 						<small class="hint">Any image: it's cropped to a square from the middle and resized to 800 × 800.</small>
-						<div class="actions" style="margin-top:0.75rem">
+						<div class="actions gap-above">
 							<button class="pill" type="button" id="art-save" disabled>Download artwork</button>
 						</div>
-						<p class="hint" id="art-where" style="font-size:0.9rem;color:var(--text)"></p>
+						<p class="hint where" id="art-where"></p>
 					</div>
 				</div>
 			</section>
 
 			<section class="step">
 				<h2><span class="num">6</span>Result</h2>
-				<p class="hint" id="result-how" style="margin:-0.5rem 0 0.75rem"></p>
-				<textarea id="result" spellcheck="false" readonly></textarea>
-				<div class="actions" style="margin-top:0.75rem"><button class="pill active" type="button" id="copy">Copy result</button></div>
+				<p class="notice" id="move-note" hidden></p>
+				<div class="result-part">
+					<h3>1. The songs file</h3>
+					<p class="hint" id="songs-how"></p>
+					<textarea class="tool-out" id="result-songs" spellcheck="false" readonly></textarea>
+					<div class="actions gap-above">
+						<button class="pill active" type="button" id="download-songs">Download</button>
+						<button class="pill" type="button" id="copy-songs">Copy</button>
+					</div>
+				</div>
+				<div class="result-part">
+					<h3>2. The entry in playlists.js</h3>
+					<p class="hint" id="result-how"></p>
+					<textarea class="tool-out" id="result" spellcheck="false" readonly></textarea>
+					<div class="actions gap-above"><button class="pill" type="button" id="copy">Copy</button></div>
+				</div>
 			</section>
 		</main>
 		<div class="toast hide" id="toast" role="status"><span id="toast-text"></span><button type="button" id="toast-undo">Undo</button></div>
@@ -184,6 +206,7 @@
 		</dialog>
 
 		<script>
+			(function () {  // keeps the tool's names private, so library files can call songs(…)
 			// Reads a text file in UTF-8 or UTF-16 (Apple Music exports can be either).
 			async function readText(file) {
 				const buf = new Uint8Array(await file.arrayBuffer());
@@ -305,6 +328,19 @@
 			const slug = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 			const today = () => new Date().toLocaleDateString('en-CA');
 
+			// Each playlist's files live in library/CATEGORY/: ID.js (songs) and ID.jpg (cover)
+			const filePath = (p, ext) => `library/${p.category}/${p.id}.${ext}`;
+			const coverPath = p => p.artwork ? `library/${p.category}/${p.artwork}` : filePath(p, 'jpg');
+			const loaded = {};
+			window.songs = (id, list) => { loaded[id] = list; };
+			const loadSongs = p => new Promise(resolve => {
+				const script = document.createElement('script');
+				script.src = '../' + filePath(p, 'js') + '?' + Date.now();  // always the latest copy
+				script.onload = () => resolve(loaded[p.id] || null);
+				script.onerror = () => resolve(null);
+				document.head.appendChild(script);
+			});
+
 			$('category').innerHTML = cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
 			$('existing').innerHTML += cats.map(c => {
 				const mine = lists.filter(p => p.category === c.id);
@@ -328,13 +364,21 @@
 				});
 				$('has-favs').checked = !!p.favourites;
 				$('fav-links').hidden = !p.favourites;
-				songs = (p.tracks || []).map(([t, a, f]) => ({ t, a, fav: f === 'fav', isNew: false }));
+				songs = [];
 				$('keep-wrap').hidden = !original;
-				$('report').textContent = original ? `Loaded ${songs.length} songs. Import a fresh export to update them.` : '';
+				$('report').textContent = original ? 'Loading its songs…' : '';
 				artChosen = false; $('art-canvas').hidden = true;
 				const cur = $('art-current');
-				if (p.artwork) { cur.src = '../' + p.artwork; cur.hidden = false; } else cur.hidden = true;
+				if (original) { cur.src = '../' + coverPath(original); cur.hidden = false; } else cur.hidden = true;
 				renderSongs(); update();
+				if (original) loadSongs(original).then(list => {
+					if (original !== p) return;  // a different playlist was picked meanwhile
+					songs = (list || []).map(([t, a, f]) => ({ t, a, fav: f === 'fav', isNew: false }));
+					$('report').textContent = list
+						? `Loaded ${songs.length} songs. Import a fresh export to update them.`
+						: `Couldn't load ${filePath(original, 'js')}. Import an export to add its songs.`;
+					renderSongs(); update();
+				});
 			});
 
 			// ── Step 2: details ───────────────────────────────────
@@ -600,7 +644,7 @@
 			$('toast-undo').addEventListener('click', undo);
 
 			// ── Step 5: artwork ───────────────────────────────────
-			const artPath = () => `artwork/${$('category').value}/${$('id').value || 'name'}.jpg`;
+			const here = () => ({ id: $('id').value || 'name', category: $('category').value });
 			$('art-file').addEventListener('change', async () => {
 				const file = $('art-file').files[0]; if (!file) return;
 				const img = await createImageBitmap(file);
@@ -611,55 +655,86 @@
 				c.hidden = false; $('art-current').hidden = true; artChosen = true;
 				update();
 			});
+			const download = (blob, name) => {
+				const a = document.createElement('a');
+				a.href = URL.createObjectURL(blob); a.download = name; a.click();
+				setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+			};
 			$('art-save').addEventListener('click', () => {
-				$('art-canvas').toBlob(blob => {
-					const a = document.createElement('a');
-					a.href = URL.createObjectURL(blob); a.download = ($('id').value || 'artwork') + '.jpg'; a.click();
-					setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-				}, 'image/jpeg', 0.88);
+				$('art-canvas').toBlob(blob => download(blob, here().id + '.jpg'), 'image/jpeg', 0.88);
 			});
 
 			// ── Step 6: the result ────────────────────────────────
 			const str = s => JSON.stringify(String(s));
 			const tick = s => String(s).replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
 			function update() {
-				const id = $('id').value || 'name';
+				const p = here(), id = p.id, folder = `library/${p.category}/`;
 				$('id-preview').textContent = id;
-				const path = (original && !artChosen && original.artwork && original.category === $('category').value && original.id === $('id').value) ? original.artwork : artPath();
+
+				// Keep a non-.jpg cover only while nothing about its file changes
+				const keepArt = original && original.artwork && !artChosen && original.category === p.category && original.id === id;
+				const cover = keepArt ? coverPath(original) : filePath(p, 'jpg');
 				$('art-save').disabled = !artChosen;
 				$('art-where').innerHTML = artChosen
-					? `Download it, then put it in the <code>artwork/${$('category').value}/</code> folder as <code>${id}.jpg</code>.`
+					? `Download it, then save it in the <code>${folder}</code> folder as <code>${esc(id)}.jpg</code>.`
 					: (original
-						? `Keeping the current artwork (<code>${esc(path)}</code>). Choose an image to replace it, or save a new cover there yourself.`
-						: `Save your cover as <code>${esc(path)}</code> (a square image, about 800 × 800), or choose an image above to have it made for you. Using a .png? Change the end of the artwork line in the result to <code>.png</code>.`);
+						? `Keeping the current cover (<code>${esc(cover)}</code>). Choose an image to replace it, or save a new cover there yourself.`
+						: `Save your cover as <code>${esc(cover)}</code> (a square image, about 800 × 800), or choose an image above to have it made for you. Using a .png? Add <code>artwork: "${esc(id)}.png",</code> to the entry below.`);
+
+				// Moving or renaming an existing playlist means moving its files too
+				const moved = original && (original.category !== p.category || original.id !== id);
+				$('move-note').hidden = !moved;
+				if (moved) $('move-note').innerHTML = `You changed this playlist's ${original.id !== id ? 'short name' : 'category'}, so its files move: save the new ones below in <code>${folder}</code>, and delete <code>${esc(filePath(original, 'js'))}</code>${artChosen ? ` and <code>${esc(coverPath(original))}</code>` : `. Move its cover there too, renamed to <code>${esc(id)}.jpg</code>`}.`;
+
+				// 1. The songs file
+				const title = $('title').value || id;
+				$('result-songs').value = [
+					`// ${title}: the songs for raiwet.ca/playlists/?p=${id}`,
+					'// One line per song: ["Song title", "Artist"]. Add "fav" if the song is also',
+					'// on the favourites playlist: ["Song title", "Artist", "fav"].',
+					`// The cover is ${cover.split('/').pop()} in this folder. Made with raiwet.ca/playlists/import/`,
+					'',
+					`songs(${str(id)}, [`,
+					...songs.map(s => `\t[${str(s.t)}, ${str(s.a)}${s.fav ? ', "fav"' : ''}],`),
+					']);',
+					'',
+				].join('\n');
+				$('download-songs').textContent = `Download ${id}.js`;
+				$('songs-how').innerHTML = original && !moved
+					? `Download it and replace <code>${esc(filePath(original, 'js'))}</code> with it.`
+					: `Download it and save it in the <code>${folder}</code> folder, next to the cover.`;
+
+				// 2. The entry in playlists.js
 				const links = pre => ['apple', 'spotify', 'youtube'].map(s => `\t\t\t${s}: ${str($(pre + s).value.trim())},`).join('\n');
-				const out = [
+				$('result').value = [
 					'\t{',
 					`\t\tid: ${str(id)},`,
-					`\t\tcategory: ${str($('category').value)},`,
-					`\t\ttitle: ${str($('title').value || id)},`,
-					`\t\tartwork: ${str(path)},`,
+					`\t\tcategory: ${str(p.category)},`,
+					`\t\ttitle: ${str(title)},`,
 					`\t\tupdated: ${str($('updated').value || today())},`,
 					'\t\tlinks: {', links('l-'), '\t\t},',
 					...($('has-favs').checked ? ['\t\tfavourites: {', links('f-'), '\t\t},'] : []),
 					`\t\tabout: \`${tick($('about').value.trim())}\`,`,
-					'\t\ttracks: [',
-					...songs.map(s => `\t\t\t[${str(s.t)}, ${str(s.a)}${s.fav ? ', "fav"' : ''}],`),
-					'\t\t],',
+					...(keepArt ? [`\t\tartwork: ${str(original.artwork)},`] : []),
 					'\t},',
-				];
-				$('result').value = out.join('\n');
+				].join('\n');
 				$('result-how').innerHTML = original
-					? `In <code>playlists.js</code>, replace the whole block for <b>${esc(original.title)}</b> (from its <code>{</code> to its <code>},</code>) with this.`
-					: `In <code>playlists.js</code>, paste this inside <code>const playlists = [</code> … <code>];</code>, where you want it to appear among its category.`;
+					? `In <code>assets/js/playlists.js</code>, replace the block for <b>${esc(original.title)}</b> (from its <code>{</code> to its <code>},</code>) with this. It holds the details, links and date, so do this even if only the songs changed.`
+					: `In <code>assets/js/playlists.js</code>, paste this inside <code>const playlists = [</code> … <code>];</code>, where you want it to appear among its category.`;
 			}
 
-			$('copy').addEventListener('click', async () => {
-				await navigator.clipboard.writeText($('result').value);
-				$('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy result', 1500);
-			});
+			const copy = async (box, button) => {
+				await navigator.clipboard.writeText($(box).value);
+				const label = $(button).textContent;
+				$(button).textContent = 'Copied'; setTimeout(() => $(button).textContent = label, 1500);
+			};
+			$('copy').addEventListener('click', () => copy('result', 'copy'));
+			$('copy-songs').addEventListener('click', () => copy('result-songs', 'copy-songs'));
+			$('download-songs').addEventListener('click', () =>
+				download(new Blob([$('result-songs').value], { type: 'text/javascript' }), here().id + '.js'));
 
 			renderSongs(); update();
+			})();
 		</script>
 	</body>
 </html>

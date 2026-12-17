@@ -1,0 +1,19 @@
+// 2024: the songs for raiwet.ca/playlists/?p=2024
+// One line per song: ["Song title", "Artist"]. Add "fav" if the song is also
+// on the favourites playlist: ["Song title", "Artist", "fav"].
+// The cover is 2024.jpg in this folder. Made with raiwet.ca/playlists/import/
+
+songs("2024", [
+	["Song title 1", "Artist name"],
+	["Song title 2", "Artist name"],
+	["Song title 3", "Artist name", "fav"],
+	["Song title 4", "Artist name"],
+	["Song title 5", "Artist name"],
+	["Song title 6", "Artist name", "fav"],
+	["Song title 7", "Artist name"],
+	["Song title 8", "Artist name"],
+	["Song title 9", "Artist name"],
+	["Song title 10", "Artist name", "fav"],
+	["Song title 11", "Artist name"],
+	["Song title 12", "Artist name"],
+]);

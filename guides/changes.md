@@ -1,5 +1,19 @@
 # Change notes: raiwet.ca/playlists
 
+## December 17, 2026 cleanup
+- Each playlist's songs moved out of `playlists.js` into their own file,
+  next to its cover: `library/annual/2025.js` and `library/annual/2025.jpg`.
+  The `artwork/` folder is gone. `playlists.js` keeps the list of playlists
+  (titles, links, dates, write-ups) and no longer needs `artwork` or
+  `tracks` lines. A playlist's page loads only its own songs.
+- The import tool now gives you the songs file to download plus the shorter
+  `playlists.js` entry, and says where each goes (including when a playlist
+  changes category or short name).
+- The footer now comes from the main site (`footer.js` and `footer.css`),
+  like the nav. It sits a little higher on desktop, matching the homepage.
+- Tidied: removed two unused icons, an unused CSS variable and a duplicate
+  dark-mode block; the import tool's `style=""` attributes are now classes.
+
 ## December 16, 2026
 - New Curated and Other categories. Category pills only appear once a
   playlist uses them.

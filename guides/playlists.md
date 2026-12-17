@@ -1,109 +1,114 @@
 # raiwet.ca/playlists
 
-A grid of playlist artwork, plus a page for each playlist with a
-"Favourites" switch, links to each music service and a numbered song list.
-It uses raiwet.ca's daily colour scheme, so it always matches the homepage
-and resume. It has its own repo, `playlists`, published at
-raiwet.ca/playlists. The website itself is the `docs/` folder (the only folder
-GitHub publishes), so the file paths below, like `assets/js/playlists.js`, are
-inside `docs/`. This guide is in `guides/`, which isn't published.
+A grid of playlist covers, plus a page for each playlist with links to each
+music service, an optional "Favourites" switch and a numbered song list. It
+uses raiwet.ca's daily colour scheme, so it always matches the homepage and
+resume.
 
-It borrows a few shared files from the main site (colours, nav and tab icon,
-loaded from raiwet.ca/assets/). When a change touches both, upload the main
-site first.
+The website is the `docs/` folder (the only folder GitHub publishes), so file
+paths below, like `assets/js/playlists.js`, are inside `docs/`. This guide is
+in `guides/`, which isn't published.
+
+It borrows shared files from the main site (colours, nav, footer and tab icon,
+loaded from raiwet.ca/assets/). When a change touches both repos, upload the
+main site first.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `assets/js/playlists.js` | **The only file you normally edit**: every playlist and its songs |
-| `artwork/annual/`, `artwork/activities/`, `artwork/genres/`, `artwork/curated/`, `artwork/other/` | Square cover images, about 800 × 800 px, JPG or PNG, one folder per category |
-| `import/index.html` | The import tool (raiwet.ca/playlists/import/): builds or updates a whole playlist entry |
-| `assets/js/app.js` | Builds the pages from `playlists.js` (no need to edit) |
+| `assets/js/playlists.js` | **The list of playlists**: categories, then each playlist's title, links, date and write-up |
+| `library/<category>/<id>.js` | **Each playlist's songs**, e.g. `library/annual/2025.js` |
+| `library/<category>/<id>.jpg` | Each playlist's cover, next to its songs (square, about 800 × 800 px) |
+| `import/index.html` | The import tool (raiwet.ca/playlists/import/): builds or updates a playlist |
+| `assets/js/app.js` | Builds the pages from the files above (no need to edit) |
 | `assets/css/main.css` | The look |
 | `index.html` | The page itself |
 
-The top navigation is the main site's (`/assets/js/nav.js`), so changing it
-there updates this page too.
+So a playlist is three things: its entry in `playlists.js`, and two files in
+its category's `library` folder, named after its `id`. The grid only loads
+`playlists.js` and the covers; a playlist's page also loads its songs file.
 
 Addresses:
-- raiwet.ca/playlists shows the grid.
+- raiwet.ca/playlists shows the grid, opening on the first category.
+- raiwet.ca/playlists/?c=activities opens on Activities.
 - raiwet.ca/playlists/?p=2026 shows the 2026 playlist.
-- raiwet.ca/playlists/?p=2026&favourites opens straight to the favourites.
+- raiwet.ca/playlists/?p=2026&favourites opens straight to its favourites.
 
-## Categories
+## Adding or updating a playlist: the import tool
 
-The home page has a pill for each category: Annual, Activities and Genres.
-They're the `categories` list at the top of `playlists.js`, where you can
-rename, reorder or add one. Each playlist has a `category` line naming one of
-them.
-
-- raiwet.ca/playlists opens on the first category, Annual.
-- raiwet.ca/playlists/?c=activities opens straight to Activities.
-- Favourites are optional for any playlist. Leave out the `favourites` block
-  and that playlist simply has no "Favourites" switch.
-- Each category has an icon: Annual has a calendar, Activities a hiker, Genres
-  a guitar. To use a different one, get its SVG as described in raiwet.ca's
-  icons.md, add it to the `icons` list at the top of `assets/js/app.js` as
-  `'name': '<svg …>…</svg>',`, then put that name in the category's `icon`.
-
-## Sharing
-
-Every playlist page has a Share button, which works like the one in the top
-navigation. On phones it opens the share sheet; elsewhere it copies the link.
-It shares that playlist, opening on Complete or Favourites, whichever was
-showing.
-
-## Adding a new playlist
-
-The easy way is the import tool (below): it builds the whole entry and the
-artwork. By hand:
-
-1. Put the cover image in its category's folder, e.g. `artwork/annual/2027.jpg`
-   or `artwork/activities/hiking.jpg`. (If you add a new category, make a new
-   folder for it the same way.)
-2. In `playlists.js`, copy a playlist block, paste it where it should appear
-   (playlists show in list order within their category), and change `id`,
-   `category`, `title`, `artwork`, `updated`, the `links` and the `tracks`.
-3. Upload the changed files to GitHub. The site updates in a minute or two.
-
-## The import tool (raiwet.ca/playlists/import/)
-
-It builds a whole playlist entry for you, ready to paste into `playlists.js`.
+raiwet.ca/playlists/import/ builds everything for you.
 
 1. **New or existing:** pick "A new playlist", or choose one of yours to
-   update. An existing one comes in with all its details, links, songs and
+   update. An existing one comes in with its details, links, songs and
    favourites.
 2. **Details:** name, category, date and an optional write-up. The short name
-   for the address is made from the name; change it if you like.
+   (the `id`, used in the address and file names) is made from the name;
+   change it if you like.
 3. **Links:** paste each service's link. Tick "It has a favourites playlist"
    to add those links and show the "Favourites" switch.
-4. **Songs:** export the playlist and load it on the left:
-   - **Apple Music (Mac or Windows):** select the playlist, then
-     **File → Library → Export Playlist…** and save as a text file.
+4. **Songs:** export the playlist and load or drop the file on the left:
+   - **Apple Music on a Mac:** File → Library → Export Playlist…
+   - **Apple Music on Windows:** export with SongShift as JSON.
    - **Spotify:** export it as a CSV with a free tool like Exportify.
    - **YouTube Music:** export it as a CSV or JSON with a tool such as the
      free *YTM Playlist Exporter* browser add-on, PlaylistGo, Soundiiz or
      Free Your Music. Google Takeout's playlist files won't work: they only
      contain video IDs, not song names.
    - **Anything else:** any CSV or JSON with a title column and an artist
-     column. "Artist - Topic" channel names are cleaned up.
-   - Or type lines like `Song title - Artist`.
+     column, or lines like `Song title - Artist`.
 
-   Load the favourites playlist on the right (or pick it from the same file
-   if the export holds several playlists), then click **Import songs**. Tap a
-   heart to mark or unmark a favourite, or × to drop a song. When updating,
-   favourites you'd already marked are kept, new songs are labelled "new" and
-   removed ones are listed.
+   Load the favourites playlist on the right if there is one, then click
+   **Import songs**. In the list you can:
+   - tap a heart to mark or unmark a favourite;
+   - drag the ⋮⋮ handle to reorder (Shift-click or Ctrl-click to move
+     several at once, or Alt + ↑/↓);
+   - remove songs with × or Delete, with Undo for 8 seconds.
+
+   When updating, favourites you'd already marked are kept, new songs are
+   labelled "new" and removed ones are listed.
 5. **Artwork:** choose any image. It's cropped to a square and resized to
-   800 × 800. Click **Download artwork** and put the file where the tool says
-   (e.g. `artwork/activities/road-trip.jpg`). When updating, skip this to keep
-   the current artwork.
-6. **Result:** click **Copy result**. For a new playlist, paste it inside
-   `const playlists = [ … ];` where you want it in its category. For an
-   existing one, replace its whole block (from its `{` to its `},`).
+   800 × 800. Click **Download artwork** and save it where the tool says,
+   e.g. `library/activities/road-trip.jpg`. When updating, skip this to keep
+   the current cover.
+6. **Result:** two pieces.
+   1. **The songs file:** click **Download** and save it in the folder the
+      tool names (for an update, it replaces the old file).
+   2. **The entry in playlists.js:** click **Copy**. For a new playlist, paste
+      it inside `const playlists = [ … ];` where you want it among its
+      category. For an existing one, replace its whole block (from its `{` to
+      its `},`). Do this even when only the songs changed: it holds the date.
+
+Then upload the changed files to GitHub. The site updates in a minute or two.
+
+If you change an existing playlist's category or short name, its files have
+to move. The tool tells you exactly which to save where and which to delete.
 
 Everything runs in your browser; nothing is uploaded anywhere.
+
+## By hand
+
+- **Songs:** each line in a songs file is `["Song title", "Artist"],`, or
+  `["Song title", "Artist", "fav"],` for a song that's also on the favourites
+  playlist. Songs show in the order listed.
+- **Details:** each playlist's block in `playlists.js` explains its lines at
+  the top of the file. Playlists show in list order within their category.
+- **A .png cover:** add `artwork: "2025.png",` to the playlist's block.
+  Without that line, the cover is `<id>.jpg`.
+
+## Categories
+
+Annual, Activities, Genres, Curated (✨) and Other (shapes) are the
+`categories` list at the top of `playlists.js`, where you can rename, reorder
+or add one. A category's pill only appears once at least one playlist uses it.
+
+Each category has an icon from the `icons` list at the top of
+`assets/js/app.js`. To use a different one, get its SVG as described in
+raiwet.ca's `guides/icons.md`, add it to that list as `'name': '<svg …>…</svg>',`,
+then put that name in the category's `icon`.
+
+A new category's `library` folder is created when you upload its first
+playlist's files into it.
 
 ## The optional write-up
 
@@ -132,19 +137,11 @@ Check each playlist after its first sync. Matching isn't perfect, and the
 odd song can end up as a different version or go missing.
 
 ## Notes
-- The footer (wrench, heart, wheat, maple leaf, "Crafted with Love…") shows on
-  the playlists home page only, not on individual playlists.
+- Sharing uses the Share button in the top navigation, which shares the
+  playlist you're on (and whether Favourites is switched on).
+- The footer shows on the grid only, not on individual playlists. It's the
+  main site's (`/assets/js/footer.js` and `/assets/css/footer.css`).
 - The YouTube Music button uses the real YouTube Music logo, from Simple Icons
-  (simpleicons.org, free to use, CC0). An Apple Music logo is available there
-  too if you'd like to swap the music-note icon later.
+  (simpleicons.org, free to use, CC0).
 - In light mode, the pills' text is a darker shade of the day's colour, matching
   the top navigation (set in `assets/css/main.css` under "Pill buttons").
-
-## Categories
-
-Annual, Activities, Genres, Curated (✨) and Other (shapes) are set at the
-top of `assets/js/playlists.js`. A category's pill only appears once at least
-one playlist uses it, so Curated and Other stay hidden until you add one. To
-add a category, add a line there with an icon name from `assets/js/app.js`,
-and make a matching `artwork/<id>/` folder.
-
