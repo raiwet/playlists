@@ -30,7 +30,7 @@ body {
 	min-height: 100vh;
 	min-height: 100svh;
 	margin: 0;
-	padding-bottom: 140px;
+	padding-bottom: 230px;  /* room for the footer plus a gap above it */
 	font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
 	font-size: 0.95rem;
 	line-height: 1.6;
