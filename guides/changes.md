@@ -2,6 +2,10 @@
 
 
 
+
+## December 17, 2026: hidden link to the import tool
+- The wrench in the footer of the playlists page quietly links to the import
+  tool (`data-wrench-link="import/"` on the footer in `index.html`).
 ## December 17, 2026: share button on the cover
 - Each playlist page has a share button: a large circle in the day's colour
   in the middle of the cover, shown on hover (or after a tap on a phone).

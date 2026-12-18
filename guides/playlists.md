@@ -37,7 +37,8 @@ Addresses:
 
 ## Adding or updating a playlist: the import tool
 
-raiwet.ca/playlists/import/ builds everything for you.
+raiwet.ca/playlists/import/ builds everything for you. A shortcut: click the
+wrench in the footer of the playlists page.
 
 1. **New or existing:** pick "A new playlist", or choose one of yours to
    update. An existing one comes in with its details, links, songs and
