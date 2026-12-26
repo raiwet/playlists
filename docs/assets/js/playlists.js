@@ -55,7 +55,7 @@ const playlists = [
 		id: "2026",
 		category: "annual",
 		title: "2026",
-		updated: "2026-12-01",
+		updated: "2026-12-26",
 		links: {
 			apple: "https://music.apple.com/",
 			spotify: "https://open.spotify.com/",
